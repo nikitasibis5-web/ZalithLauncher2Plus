@@ -13,3 +13,6 @@ CLAUDE.md
 AGENTS.md
 .claudeignore
 .local/
+
+# Local Android signing keys
+*.jks
