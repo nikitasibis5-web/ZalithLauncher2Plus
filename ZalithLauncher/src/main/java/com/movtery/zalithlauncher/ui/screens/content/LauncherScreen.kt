@@ -276,6 +276,9 @@ private fun ContentMenu(
             }
         }
 
+        // Pigeon Launcher identity header
+        PigeonBrandHeader()
+
         // Stats grid fills remaining space — no scroll
         StatsGrid(
             modifier = Modifier.weight(1f),
@@ -322,8 +325,48 @@ private fun ContentMenu(
     }
 }
 
-private const val CHANGELOGS_URL = "https://raw.githubusercontent.com/Star1xr/ZalithLauncher2Plus/refs/heads/main/CHANGELOGS_UPDATE.md"
-private const val CHANGELOGS_UPDATE_TR = "https://raw.githubusercontent.com/Star1xr/ZalithLauncher2Plus/refs/heads/main/CHANGELOGS_UPDATE_TR.md"
+@Composable
+private fun PigeonBrandHeader() {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        tonalElevation = 2.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = "PIGEON LAUNCHER",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+                Text(
+                    text = "Your Minecraft Java hub",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.72f)
+                )
+            }
+            Text(
+                text = "0.1.0",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+        }
+    }
+}
+
+private const val CHANGELOGS_URL = "https://raw.githubusercontent.com/nikitasibis5-web/ZalithLauncher2Plus/refs/heads/main/CHANGELOGS_UPDATE.md"
+private const val CHANGELOGS_UPDATE_TR = "https://raw.githubusercontent.com/nikitasibis5-web/ZalithLauncher2Plus/refs/heads/main/CHANGELOGS_UPDATE_TR.md"
 
 @Composable
 private fun StatsGrid(
