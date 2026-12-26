@@ -1,5 +1,5 @@
 
-# Zalith Launcher 2+ (PLUS)
+# Pigeon Launcher
 
 [**「English」**](./README.md) | [中文（简体）](./README_ZH_CN.md) | [中文（台灣）](./README_ZH_TW.md) | [Türkçe](./README_TR.md)
 
@@ -7,7 +7,7 @@
 > 
 > This is an unofficial fork of [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2). This project is **not affiliated with or endorsed by the official Zalith Launcher project**.
 
-**Zalith Launcher 2+** is a community-modified launcher for **Android devices** tailored for [Minecraft: Java Edition](https://www.minecraft.net/). It builds upon the foundation of [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2), utilizing [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher/tree/v3_openjdk/app_pojavlauncher/src/main/jni) as its core launching engine with a modern UI built using **Jetpack Compose** and **Material Design 3**.
+**Pigeon Launcher** is an unofficial community launcher for **Android devices** tailored for [Minecraft: Java Edition](https://www.minecraft.net/). It builds upon the foundation of [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2), utilizing [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher/tree/v3_openjdk/app_pojavlauncher/src/main/jni) as its core launching engine with a modern UI built using **Jetpack Compose** and **Material Design 3**.
 
 ## Some Statistics
 
@@ -18,7 +18,7 @@ On main, 288 files have changed and there have been 10.634 additions and 3.095 d
 
 ## 📋 What's New in This Fork?
 
-This fork aims to enhance and customize the original Zalith Launcher 2 experience. Some key improvements include:
+Pigeon Launcher is built on the Zalith Launcher 2+ codebase and is being rebranded and customized as an independent community project. Some key improvements include:
 
 - [x] Cape system
 - [x] Fixes
