@@ -341,6 +341,80 @@ fun <I, O> ImportFileButton(
 }
 
 @Composable
+private fun TaskFlowOverview(tasks: List<TitledTask>) {
+    val stages = mutableListOf<TaskStage>()
+    val progressValues = mutableListOf<Float>()
+
+    tasks.forEach { item ->
+        val stage by item.task.stage.collectAsStateWithLifecycle()
+        val progress by item.task.progress.collectAsStateWithLifecycle()
+        stages.add(stage)
+        progressValues.add(progress)
+    }
+
+    val completed = stages.count { it == TaskStage.COMPLETED }
+    val runningIndex = stages.indexOfFirst { it == TaskStage.RUNNING }
+    val runningProgress = progressValues.getOrNull(runningIndex)?.takeIf { it >= 0f } ?: 0f
+    val overallProgress = if (tasks.isEmpty()) {
+        0f
+    } else {
+        ((completed + if (runningIndex >= 0) runningProgress else 0f) / tasks.size)
+            .coerceIn(0f, 1f)
+    }
+    val animatedProgress by animateFloatAsState(
+        targetValue = overallProgress,
+        label = "pigeon-install-overall-progress"
+    )
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.34f)
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "PIGEON INSTALLER",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                Text(
+                    text = "${(overallProgress * 100).toInt()}%",
+                    style = MaterialTheme.typography.titleSmall
+                )
+            }
+            LinearProgressIndicator(
+                progress = { animatedProgress },
+                modifier = Modifier.fillMaxWidth()
+            )
+            val stageNumber = if (runningIndex >= 0) runningIndex + 1 else completed.coerceAtMost(tasks.size)
+            Text(
+                text = if (runningIndex >= 0) {
+                    "STAGE $stageNumber / ${tasks.size}  •  $completed completed"
+                } else {
+                    "$completed / ${tasks.size} stages completed"
+                },
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (runningIndex >= 0) {
+                AndroidStringText(
+                    text = tasks[runningIndex].title,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        }
+    }
+}
+
+@Composable
 fun TitleTaskFlowDialog(
     title: String,
     tasks: List<TitledTask>,
@@ -376,6 +450,8 @@ fun TitleTaskFlowDialog(
                         text = title,
                         style = MaterialTheme.typography.titleMedium
                     )
+
+                    TaskFlowOverview(tasks = tasks)
 
                     val scrollState = rememberLazyListState()
                     LazyColumn(
