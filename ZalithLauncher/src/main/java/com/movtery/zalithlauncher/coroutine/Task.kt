@@ -100,12 +100,12 @@ class Task private constructor(
     companion object {
         fun runTask(
             id: String? = null,
-            title: AndroidStringText? = null,
             dispatcher: CoroutineDispatcher = Dispatchers.Default,
             task: suspend CoroutineScope.(Task) -> Unit,
             onError: suspend (Throwable) -> Unit = {},
             onFinally: () -> Unit = {},
-            onCancel: () -> Unit = {}
+            onCancel: () -> Unit = {},
+            title: AndroidStringText? = null
         ): Task =
             Task(
                 id = id ?: getRandomID(),
