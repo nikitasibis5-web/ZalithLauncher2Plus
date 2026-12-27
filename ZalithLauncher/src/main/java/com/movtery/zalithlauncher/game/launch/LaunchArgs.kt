@@ -70,6 +70,11 @@ class LaunchArgs(
 
         argsList.addAll(getJavaArgs())
         argsList.addAll(getMinecraftJVMArgs())
+        // Minecraft 26.1 may crash in Android OpenAL while querying ALC_SOFT_system_events.
+        // The upstream launcher maintainer recommends disabling LWJGL checks for this NPE.
+        if (version.getVersionName().startsWith("26.1")) {
+            argsList.add("-Dorg.lwjgl.util.NoChecks=true")
+        }
         argsList.addAll(NativePluginManager.getJVMEnv())
         argsList.add("-Dzstd.lib.path=${PathManager.DIR_NATIVE_LIB}/libzstd-jni-1.5.7-6-dhcompat.so")
 
