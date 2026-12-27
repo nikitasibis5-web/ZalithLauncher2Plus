@@ -2,7 +2,7 @@ name: Pigeon Launcher Android
 
 on:
   push:
-    branches: [main]
+    branches: [pigeon-launcher]
     tags: ['v*']
     paths:
       - 'ZalithLauncher/**'
