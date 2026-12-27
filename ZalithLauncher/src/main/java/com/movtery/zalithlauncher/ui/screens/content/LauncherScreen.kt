@@ -171,6 +171,18 @@ fun LauncherScreen(
                         screenKey = NormalNavKey.VersionsManager
                     )
                 },
+                onModsClick = {
+                    backStackViewModel.mainScreen.removeAndNavigateTo(
+                        removes = backStackViewModel.clearBeforeNavKeys,
+                        screenKey = backStackViewModel.downloadModScreen
+                    )
+                },
+                onSettingsClick = {
+                    backStackViewModel.mainScreen.removeAndNavigateTo(
+                        removes = backStackViewModel.clearBeforeNavKeys,
+                        screenKey = backStackViewModel.settingsScreen
+                    )
+                },
                 onInfoClick = {
                     showAboutDialog = true
                 }
