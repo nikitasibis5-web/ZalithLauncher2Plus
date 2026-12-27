@@ -81,7 +81,7 @@ import com.movtery.zalithlauncher.ui.theme.onCardColor
 import kotlinx.coroutines.delay
 
 private val CollapsedWidth = 56.dp
-private val ExpandedWidth = 110.dp
+private val ExpandedWidth = 136.dp
 
 @Composable
 fun SideBar(
@@ -89,6 +89,8 @@ fun SideBar(
     isVisible: Boolean,
     onFpsClick: () -> Unit,
     onVersionsClick: () -> Unit,
+    onModsClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     onInfoClick: () -> Unit
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -134,13 +136,17 @@ fun SideBar(
                     expanded = expanded,
                     onFpsClick = onFpsClick,
                     onVersionsClick = onVersionsClick,
+                    onModsClick = onModsClick,
+                    onSettingsClick = onSettingsClick,
                     onInfoClick = onInfoClick,
-                    modifier = Modifier.align(Alignment.TopCenter)
+                    modifier = Modifier.align(Alignment.TopStart)
                 )
                 SideBarToggle(
                     expanded = expanded,
                     onClick = { expanded = !expanded },
-                    modifier = Modifier.align(Alignment.CenterEnd)
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 8.dp)
                 )
             }
         }
@@ -152,6 +158,8 @@ private fun SideBarMenuContent(
     expanded: Boolean,
     onFpsClick: () -> Unit,
     onVersionsClick: () -> Unit,
+    onModsClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     onInfoClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -165,33 +173,64 @@ private fun SideBarMenuContent(
                 )
             ) { it / 3 },
         exit = fadeOut(animationSpec = tween(150)) +
-            slideOutVertically(
-                animationSpec = tween(150)
-            ) { it / 3 },
+            slideOutVertically(animationSpec = tween(150)) { it / 3 },
         modifier = modifier
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 6.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 8.dp, end = 38.dp, top = 8.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_launcher_foreground),
+                    contentDescription = "Pigeon Launcher",
+                    modifier = Modifier.size(28.dp),
+                    tint = Color.Unspecified
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                    Text(
+                        text = "PIGEON",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = "LAUNCHER",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.58f),
+                        fontSize = 8.sp,
+                        maxLines = 1
+                    )
+                }
+            }
+
             HorizontalDivider(
                 modifier = Modifier
                     .padding(horizontal = 14.dp)
                     .alpha(0.2f)
             )
 
-            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = "QUICK ACCESS",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 12.dp, top = 3.dp, bottom = 1.dp),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
+                fontSize = 8.sp
+            )
 
             StaggeredItem(delay = 0) {
-                SideBarShortcut(
-                    icon = painterResource(R.drawable.ic_video_settings),
-                    label = stringResource(R.string.game_menu_option_fps_settings),
-                    onClick = onFpsClick
-                )
-            }
-
-            StaggeredItem(delay = 120) {
                 SideBarShortcut(
                     icon = painterResource(R.drawable.ic_assignment_filled),
                     label = stringResource(R.string.page_title_version_manage),
@@ -199,7 +238,31 @@ private fun SideBarMenuContent(
                 )
             }
 
-            StaggeredItem(delay = 180) {
+            StaggeredItem(delay = 70) {
+                SideBarShortcut(
+                    icon = painterResource(R.drawable.ic_extension_outlined),
+                    label = stringResource(R.string.download_category_mod),
+                    onClick = onModsClick
+                )
+            }
+
+            StaggeredItem(delay = 140) {
+                SideBarShortcut(
+                    icon = painterResource(R.drawable.ic_video_settings),
+                    label = stringResource(R.string.game_menu_option_fps_settings),
+                    onClick = onFpsClick
+                )
+            }
+
+            StaggeredItem(delay = 210) {
+                SideBarShortcut(
+                    icon = painterResource(R.drawable.ic_settings_filled),
+                    label = stringResource(R.string.generic_setting),
+                    onClick = onSettingsClick
+                )
+            }
+
+            StaggeredItem(delay = 280) {
                 SideBarShortcut(
                     icon = painterResource(R.drawable.ic_info_outlined),
                     label = stringResource(R.string.about_launcher_title),
@@ -316,7 +379,7 @@ private fun SideBarShortcut(
                 onClick = onClick
             ),
         shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.20f),
         tonalElevation = if (isPressed) 1.dp else 2.dp,
         shadowElevation = 0.dp
     ) {
@@ -331,13 +394,13 @@ private fun SideBarShortcut(
                 painter = icon,
                 contentDescription = label,
                 modifier = Modifier.size(22.dp),
-                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                tint = MaterialTheme.colorScheme.primary
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                fontSize = 10.sp,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.92f),
+                fontSize = 9.sp,
                 maxLines = 1
             )
         }
