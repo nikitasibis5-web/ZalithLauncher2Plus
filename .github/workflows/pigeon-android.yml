@@ -81,3 +81,5 @@ jobs:
         with:
           files: ZalithLauncher/build/outputs/apk/release/*.apk
           generate_release_notes: true
+
+# Workflow dispatch is also available for manual builds.
