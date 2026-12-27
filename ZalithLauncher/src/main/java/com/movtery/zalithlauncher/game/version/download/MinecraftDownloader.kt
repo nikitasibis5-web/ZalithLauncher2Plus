@@ -105,6 +105,7 @@ class MinecraftDownloader(
     ): Task {
         return Task.runTask(
             id = DOWNLOADER_TAG,
+            title = androidText("Minecraft $version"),
             dispatcher = Dispatchers.Default,
             task = { task ->
                 task.updateProgress(-1f)
