@@ -849,6 +849,7 @@ private fun TaskMenu(
                         val rateBytesPerSec by task.rateBytesPerSec.collectAsStateWithLifecycle()
 
                         TaskItem(
+                            taskTitle = task.title,
                             taskProgress = taskProgress,
                             taskMessage = taskMessage,
                             rateBytesPerSec = rateBytesPerSec,
@@ -868,6 +869,7 @@ private fun TaskMenu(
 
 @Composable
 private fun TaskItem(
+    taskTitle: AndroidStringText?,
     taskProgress: Float,
     taskMessage: AndroidStringText?,
     rateBytesPerSec: Long?,
@@ -905,6 +907,12 @@ private fun TaskItem(
                     .weight(1f)
                     .align(Alignment.CenterVertically)
             ) {
+                taskTitle?.let { title ->
+                    AndroidStringText(
+                        text = title,
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                }
                 taskMessage?.let { message ->
                     AndroidStringText(
                         text = message,
