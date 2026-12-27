@@ -150,7 +150,25 @@ private fun TabMenu(
             .verticalScroll(scrollState),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(modifier = Modifier.height(12.dp))
+        Text(
+            text = "PIGEON",
+            modifier = Modifier.padding(top = 12.dp, bottom = 2.dp),
+            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.labelLarge
+        )
+        Text(
+            text = "SETTINGS",
+            modifier = Modifier.padding(bottom = 8.dp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelSmall
+        )
+        HorizontalDivider(
+            modifier = Modifier
+                .padding(horizontal = 18.dp)
+                .padding(bottom = 8.dp)
+                .fillMaxWidth()
+                .alpha(0.35f)
+        )
         settingItems.forEach { item ->
             if (item.division) {
                 HorizontalDivider(
