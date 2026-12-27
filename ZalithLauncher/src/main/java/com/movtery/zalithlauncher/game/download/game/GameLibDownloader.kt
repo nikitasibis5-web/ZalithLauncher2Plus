@@ -60,7 +60,7 @@ class GameLibDownloader(
     private var totalFileCount: AtomicLong = AtomicLong(0)
 
     private var allDownloadTasks = ConcurrentLinkedQueue<DownloadTask>()
-    private var downloadFailedTasks = mutableListOf<DownloadTask>()
+    private var downloadFailedTasks = ConcurrentLinkedQueue<DownloadTask>()
 
     //判断是否已经开始下载
     private var isDownloadStarted: Boolean = false
@@ -130,13 +130,19 @@ class GameLibDownloader(
             }
 
             val progressJob = launch(Dispatchers.Main) {
+                // Keep the visible progress monotonic while a failed mirror is rolled back
+                // and the file is retried. The retry message below explains the extra work.
+                var lastDisplayedProgress = task.progress.value.coerceAtLeast(0f)
                 while (isActive) {
                     ensureActive()
-                    val currentFileSize = downloadedFileSize.get()
-                    val totalFileSize = totalFileSize.get().run { if (this < currentFileSize) currentFileSize else this }
-                    task.updateProgress(
-                        (currentFileSize.toFloat() / totalFileSize.toFloat()).coerceIn(0f, 1f)
-                    )
+                    val currentFileSize = downloadedFileSize.get().coerceAtLeast(0L)
+                    val expectedSize = totalFileSize.get().coerceAtLeast(0L)
+                    val progressDenominator = maxOf(expectedSize, currentFileSize, 1L)
+                    val measuredProgress = (currentFileSize.toDouble() / progressDenominator.toDouble())
+                        .toFloat()
+                        .coerceIn(0f, 0.99f)
+                    lastDisplayedProgress = maxOf(lastDisplayedProgress, measuredProgress)
+                    task.updateProgress(lastDisplayedProgress)
                     task.updateMessage(
                         androidText(
                             taskMessageRes,
