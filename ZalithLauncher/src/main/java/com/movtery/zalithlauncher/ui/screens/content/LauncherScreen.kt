@@ -328,10 +328,17 @@ private fun ContentMenu(
 @Composable
 private fun PigeonBrandHeader() {
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.extraLarge)
+            .background(
+                Brush.horizontalGradient(
+                    listOf(Color(0xFF26356F), Color(0xFF5943A6), Color(0xFF315D91))
+                )
+            ),
         shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        tonalElevation = 2.dp
+        color = Color.Transparent,
+        tonalElevation = 3.dp
     ) {
         Row(
             modifier = Modifier
@@ -347,16 +354,16 @@ private fun PigeonBrandHeader() {
                     text = "PIGEON LAUNCHER",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                    color = Color.White
                 )
                 Text(
                     text = "Your Minecraft Java hub",
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.72f)
+                    color = Color.White.copy(alpha = 0.78f)
                 )
             }
             Text(
-                text = "0.1.0",
+                text = BuildConfig.VERSION_NAME,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
