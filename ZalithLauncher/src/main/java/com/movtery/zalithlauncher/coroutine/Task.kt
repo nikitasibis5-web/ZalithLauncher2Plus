@@ -29,6 +29,7 @@ import java.util.UUID
 
 class Task private constructor(
     val id: String,
+    val title: AndroidStringText? = null,
     val dispatcher: CoroutineDispatcher = Dispatchers.Default,
     val task: suspend CoroutineScope.(Task) -> Unit,
     val onError: suspend (Throwable) -> Unit = {},
@@ -99,6 +100,7 @@ class Task private constructor(
     companion object {
         fun runTask(
             id: String? = null,
+            title: AndroidStringText? = null,
             dispatcher: CoroutineDispatcher = Dispatchers.Default,
             task: suspend CoroutineScope.(Task) -> Unit,
             onError: suspend (Throwable) -> Unit = {},
@@ -107,6 +109,7 @@ class Task private constructor(
         ): Task =
             Task(
                 id = id ?: getRandomID(),
+                title = title,
                 dispatcher = dispatcher,
                 task = task,
                 onError = onError,
