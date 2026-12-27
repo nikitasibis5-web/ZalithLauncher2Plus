@@ -124,11 +124,13 @@ object LaunchGame {
             mode = DownloadMode.VERIFY_AND_REPAIR,
             onCompletion = { task ->
                 task.updateProgress(-1f)
-                task.updateMessage(null)
+                task.updateMessage(androidText(R.string.game_launch_prepare_renderer))
                 checkEnableTouchProxy(version)
-                task.updateMessage(androidText(R.string.game_vulkan_check_title))
+
+                task.updateMessage(androidText(R.string.game_launch_check_vulkan))
                 checkVulkanCapabilities(version, waitForVulkanChecker)
 
+                task.updateMessage(androidText(R.string.game_launch_start_runtime))
                 runGame(context, version, account)
                 exitActivity()
             },
