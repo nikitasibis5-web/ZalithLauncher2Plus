@@ -44,6 +44,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -78,7 +79,7 @@ class MinecraftDownloader(
     private var totalFileCount: AtomicLong = AtomicLong(0)
 
     private var allDownloadTasks = mutableListOf<DownloadTask>()
-    private var downloadFailedTasks = mutableListOf<DownloadTask>()
+    private var downloadFailedTasks = ConcurrentLinkedQueue<DownloadTask>()
 
     /** 用于速率监测的已写入大小记录 */
     private val mSpeedReport = AtomicLong(0L)
@@ -173,13 +174,19 @@ class MinecraftDownloader(
             }
 
             val progressJob = launch(Dispatchers.Main) {
+                // Keep the visible progress monotonic while a failed mirror is rolled back
+                // and the file is retried. The retry message below explains the extra work.
+                var lastDisplayedProgress = task.progress.value.coerceAtLeast(0f)
                 while (isActive) {
                     ensureActive()
-                    val currentFileSize = downloadedFileSize.get()
-                    val totalFileSize = totalFileSize.get().run { if (this < currentFileSize) currentFileSize else this }
-                    task.updateProgress(
-                        (currentFileSize.toFloat() / totalFileSize.toFloat()).coerceIn(0f, 1f)
-                    )
+                    val currentFileSize = downloadedFileSize.get().coerceAtLeast(0L)
+                    val expectedSize = totalFileSize.get().coerceAtLeast(0L)
+                    val progressDenominator = maxOf(expectedSize, currentFileSize, 1L)
+                    val measuredProgress = (currentFileSize.toDouble() / progressDenominator.toDouble())
+                        .toFloat()
+                        .coerceIn(0f, 0.99f)
+                    lastDisplayedProgress = maxOf(lastDisplayedProgress, measuredProgress)
+                    task.updateProgress(lastDisplayedProgress)
                     task.updateMessage(
                         androidText(
                             taskMessageRes,
