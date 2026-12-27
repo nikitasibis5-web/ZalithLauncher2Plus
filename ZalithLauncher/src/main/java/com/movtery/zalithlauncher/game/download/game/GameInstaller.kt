@@ -1001,8 +1001,10 @@ class GameInstaller(
         id = GAME_JSON_MERGER_ID,
         dispatcher = Dispatchers.IO,
         task = { task ->
-            //合并版本 Json
-            task.updateProgress(0.1f)
+            // Finalization uses weighted sub-stages so progress never jumps backwards
+            // from library-copy progress to JSON merge progress or temporary cleanup.
+            task.updateMessage(androidText(R.string.download_game_install_game_files_progress))
+            task.updateProgress(0.05f)
             mergeGameJson(
                 info = info,
                 outputFolder = targetClientDir,
@@ -1016,47 +1018,54 @@ class GameInstaller(
                 cleanroomFolder = cleanroomFolder,
                 babricFolder = babricFolder
             )
+            task.updateProgress(0.15f)
 
-            //迁移游戏文件
+            // Copy libraries (15%–82% of finalization)
             copyDirectoryContents(
                 File(tempMinecraftDir, "libraries"),
                 File(targetMinecraftDir, "libraries"),
                 onProgress = { percentage ->
-                    task.updateProgress(percentage)
+                    task.updateProgress(0.15f + percentage.coerceIn(0f, 1f) * 0.67f)
                 }
             )
+            task.updateProgress(0.82f)
 
-            //复制客户端文件
+            // Copy the base client files
+            task.updateMessage(androidText(R.string.download_game_install_game_files_progress))
             copyVanillaFiles(
                 sourceGameFolder = tempMinecraftDir,
                 sourceVersion = info.gameVersion,
                 destinationGameFolder = targetGameFolder,
                 targetVersion = info.customVersionName
             )
+            task.updateProgress(0.88f)
 
-            //复制Mods
-            tempModsDir.listFiles()?.let {
+            // Copy additional mods and report each completed file
+            tempModsDir.listFiles()?.let { modFiles ->
                 val targetModsDir = VersionFolders.MOD.getDir(targetClientDir)
-                it.forEach { modFile ->
+                modFiles.forEachIndexed { index, modFile ->
                     val targetMod = File(targetModsDir, modFile.name)
                     if (!targetMod.exists()) {
-                        //如果已经安装了，那就不覆盖
-                        //用户可能是覆盖安装，所以检查这个很有必要
+                        // Keep existing files when updating an installed version.
                         modFile.copyTo(targetMod)
                     }
+                    val copyProgress = (index + 1).toFloat() / modFiles.size.coerceAtLeast(1)
+                    task.updateProgress(0.88f + copyProgress * 0.08f)
                 }
                 if (createIsolation) {
-                    //开启版本隔离
                     VersionConfig.createIsolation(targetClientDir).save()
                 }
             }
+            task.updateProgress(0.97f)
 
-            //清除临时游戏目录
-            task.updateProgress(-1f)
+            // Cleanup is a real final stage, not a hidden wait at 99%.
             task.updateMessage(androidText(R.string.download_install_clear_temp))
+            task.updateProgress(-1f)
             clearTempGameDir()
 
             onComplete()
+            task.updateMessage(null)
+            task.updateProgress(1f)
         }
     )
 
