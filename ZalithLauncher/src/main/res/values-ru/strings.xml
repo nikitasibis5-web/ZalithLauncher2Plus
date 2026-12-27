@@ -139,6 +139,9 @@
     <string name="download_install_success_title">Установка успешна</string>
     <string name="download_install_success_message">Ваша игра успешно установлена!</string>
     <!-- Game Launch -->
+    <string name="game_launch_prepare_renderer">Подготовка графики и управления</string>
+    <string name="game_launch_check_vulkan">Проверка совместимости Vulkan</string>
+    <string name="game_launch_start_runtime">Запуск Java и Minecraft</string>
     <string name="game_launch_no_version">Не выбрана версия игры!</string>
     <string name="game_launch_no_account">Не выполнен вход в аккаунт!</string>
     <string name="game_auto_pick_runtime_failed">Не найдена совместимая среда выполнения. Используется среда версии.</string>
